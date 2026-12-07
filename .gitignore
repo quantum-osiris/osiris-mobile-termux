@@ -20,3 +20,14 @@ venv/
 # Gradle (android/jvm-check)
 .gradle/
 .kotlin/
+
+# Gate-0 / SYS-025 secret exclusions
+.env
+.env.*
+!.env.example
+apikey.json
+apikey*.json
+*.pem
+*.key
+*.jks
+*.keystore

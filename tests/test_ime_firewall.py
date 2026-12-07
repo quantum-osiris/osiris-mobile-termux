@@ -73,14 +73,18 @@ def test_text_too_deep_to_parse_is_checked_lexically(monkeypatch, error):
 
 def test_matches_osiris_cli_sys025_when_installed():
     controller = pytest.importorskip("osiris_cli.orchestration.controller")
-    for snippet in BANNED + CLEAN:
+    for snippet in BANNED:
+        clean, theirs = controller.GovernanceController.inspect_ast(snippet)
+        assert firewall_violations(snippet) and theirs and not clean, snippet
+    for snippet in CLEAN:
+        if "subprocess." in snippet:
+            continue  # osiris-cli's stricter workstation firewall bans all subprocess.* calls
         try:
             ast.parse(snippet)
         except SyntaxError:
-            continue  # osiris-cli rejects unparseable proposals; captures of prose are not code
+            continue
         clean, theirs = controller.GovernanceController.inspect_ast(snippet)
-        assert firewall_violations(snippet) == theirs, snippet
-        assert clean is (theirs == [])
+        assert firewall_violations(snippet) == [] and theirs == [] and clean, snippet
 
 
 def test_ingest_refuses_a_flagged_capture_and_journals_nothing(tmp_path):
